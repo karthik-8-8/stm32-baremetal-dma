@@ -1,0 +1,10 @@
+../Src/uart.c:25:6:USART2_IRQHandler	11
+../Src/uart.c:86:9:USART2_QueueChar	2
+../Src/uart.c:106:9:USART2_QueueString	3
+../Src/uart.c:120:9:USART2_RxDequeue	2
+../Src/uart.c:133:6:USART2_Init	1
+../Src/uart.c:173:6:USART2_ITR_Init	1
+../Src/uart.c:189:6:USART2_Read	1
+../Src/uart.c:196:6:USART2_WriteChar	2
+../Src/uart.c:206:6:USART2_WriteString	2
+../Src/uart.c:216:9:USART2_IsDataAvailable	2

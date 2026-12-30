@@ -1,0 +1,6 @@
+../Src/gpio.c:3:6:GPIO_Init	5
+../Src/gpio.c:41:6:GPIO_Write	2
+../Src/gpio.c:53:6:GPIO_Set	1
+../Src/gpio.c:57:6:GPIO_Reset	1
+../Src/gpio.c:61:9:GPIO_Read	1
+../Src/gpio.c:65:6:GPIO_Toggle	2

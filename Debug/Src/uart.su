@@ -1,0 +1,10 @@
+../Src/uart.c:25:6:USART2_IRQHandler	16	static
+../Src/uart.c:86:9:USART2_QueueChar	24	static
+../Src/uart.c:106:9:USART2_QueueString	16	static
+../Src/uart.c:120:9:USART2_RxDequeue	16	static
+../Src/uart.c:133:6:USART2_Init	32	static
+../Src/uart.c:173:6:USART2_ITR_Init	8	static
+../Src/uart.c:189:6:USART2_Read	16	static
+../Src/uart.c:196:6:USART2_WriteChar	16	static
+../Src/uart.c:206:6:USART2_WriteString	16	static
+../Src/uart.c:216:9:USART2_IsDataAvailable	4	static

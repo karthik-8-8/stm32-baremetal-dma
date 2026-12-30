@@ -1,0 +1,6 @@
+../Src/gpio.c:3:6:GPIO_Init	24	static
+../Src/gpio.c:41:6:GPIO_Write	16	static
+../Src/gpio.c:53:6:GPIO_Set	16	static
+../Src/gpio.c:57:6:GPIO_Reset	16	static
+../Src/gpio.c:61:9:GPIO_Read	16	static
+../Src/gpio.c:65:6:GPIO_Toggle	16	static

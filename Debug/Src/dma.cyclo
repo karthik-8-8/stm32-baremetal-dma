@@ -1,0 +1,2 @@
+../Src/dma.c:3:6:DMA_Init	2
+../Src/dma.c:27:14:DMA_MemoryToMemory	12
