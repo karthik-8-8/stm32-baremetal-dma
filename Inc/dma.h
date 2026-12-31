@@ -16,7 +16,12 @@ DMA_Status_t DMA_MemoryToMemory(uint32_t *source,
                                 uint16_t length);
 
 
+void DMA1_UART_TX_Init(void);
 
+DMA_Status_t DMA1_UART_Transmit(
+    const uint8_t *data,
+    uint16_t length
+);
 
 
 

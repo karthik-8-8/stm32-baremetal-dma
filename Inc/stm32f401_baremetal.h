@@ -26,6 +26,7 @@
 #define I2C1_BASE	   0x40005400UL
 #define SPI1_BASE	   0x40013000UL
 #define DMA2_BASE	   0x40026400UL
+#define DMA1_BASE_ADDR    0x40026000UL
 
 #define RCC_CR		reg_32(RCC_BASE_ADDR+0x00) //offset of RCC_CR
 #define RCC_PLLCFGR reg_32(RCC_BASE_ADDR+0x04) //offset of RCC_PLLCFGR
@@ -118,6 +119,29 @@
 #define DMA2_S0PAR		reg_32(DMA2_BASE+0x18)
 #define DMA2_S0M0AR		reg_32(DMA2_BASE+0x1C)
 #define DMA2_LISR		reg_32(DMA2_BASE+0x00)
+
+
+#define DMA1_LISR         reg_32(DMA1_BASE_ADDR + 0x00)
+#define DMA1_HISR         reg_32(DMA1_BASE_ADDR + 0x04)
+
+#define DMA1_LIFCR        reg_32(DMA1_BASE_ADDR + 0x08)
+#define DMA1_HIFCR        reg_32(DMA1_BASE_ADDR + 0x0C)
+
+/* DMA1 Stream 5 */
+
+#define DMA1_S5CR         reg_32(DMA1_BASE_ADDR + 0x88)
+#define DMA1_S5NDTR       reg_32(DMA1_BASE_ADDR + 0x8C)
+#define DMA1_S5PAR        reg_32(DMA1_BASE_ADDR + 0x90)
+#define DMA1_S5M0AR       reg_32(DMA1_BASE_ADDR + 0x94)
+#define DMA1_S5FCR        reg_32(DMA1_BASE_ADDR + 0x9C)
+
+/* DMA1 Stream 6 */
+
+#define DMA1_S6CR         reg_32(DMA1_BASE_ADDR + 0xA0)
+#define DMA1_S6NDTR       reg_32(DMA1_BASE_ADDR + 0xA4)
+#define DMA1_S6PAR        reg_32(DMA1_BASE_ADDR + 0xA8)
+#define DMA1_S6M0AR       reg_32(DMA1_BASE_ADDR + 0xAC)
+#define DMA1_S6FCR        reg_32(DMA1_BASE_ADDR + 0xB4)
 
 void SystemClock_Config(void);
 //void GPIO_Init(void);

@@ -1,4 +1,5 @@
 #include "dma.h"
+#include <stddef.h>
 
 void DMA_Init(void)
 {
@@ -83,4 +84,138 @@ DMA_Status_t DMA_MemoryToMemory(uint32_t *source,
 
 	    return DMA_OK;
 
+}
+void DMA1_UART_TX_Init(void)
+{
+    // Enable DMA1 clock
+    RCC_AHB1ENR |= (1U << 21U);
+
+    (void)RCC_AHB1ENR;
+
+    // Disable Stream 6
+    DMA1_S6CR &= ~(1U << 0U);
+
+    while(DMA1_S6CR & (1U << 0U))
+    {
+    }
+
+    // Select Channel 4
+    DMA1_S6CR &= ~(7U << 25U);
+    DMA1_S6CR |=  (4U << 25U);
+
+    // Memory-to-peripheral
+    DMA1_S6CR &= ~(3U << 6U);
+    DMA1_S6CR |=  (1U << 6U);
+
+    // Peripheral increment disabled
+    DMA1_S6CR &= ~(1U << 9U);
+
+    // Memory increment enabled
+    DMA1_S6CR |= (1U << 10U);
+
+    // Peripheral data size: 8-bit
+    DMA1_S6CR &= ~(3U << 11U);
+
+    // Memory data size: 8-bit
+    DMA1_S6CR &= ~(3U << 13U);
+
+    // Normal mode
+    DMA1_S6CR &= ~(1U << 8U);
+
+    // Medium priority
+    DMA1_S6CR &= ~(3U << 16U);
+    DMA1_S6CR |=  (1U << 16U);
+
+    // Disable FIFO: direct mode
+    DMA1_S6FCR &= ~(1U << 2U);
+}
+
+DMA_Status_t DMA1_UART_Transmit(
+    const uint8_t *data,
+    uint16_t length)
+{
+    if(data == NULL || length == 0U)
+    {
+        return DMA_ERROR;
+    }
+
+    // Disable stream
+    DMA1_S6CR &= ~(1U << 0U);
+
+    while(DMA1_S6CR & (1U << 0U))
+    {
+    }
+
+    // Clear Stream 6 flags in HISR
+    DMA1_HIFCR =
+        (1U << 21U) |
+        (1U << 20U) |
+        (1U << 19U) |
+        (1U << 18U) |
+        (1U << 16U);
+
+    // Number of bytes
+    DMA1_S6NDTR = length;
+
+    // USART2 data register address
+    DMA1_S6PAR = (uint32_t)&USART2_DR;
+
+    //RAM source address
+    DMA1_S6M0AR = (uint32_t)data;
+
+    //Enable USART2 DMA transmitter request
+    USART2_CR3 |= (1U << 7U);
+
+    // Enable stream
+    DMA1_S6CR |= (1U << 0U);
+
+    uint32_t timeout = 1000000U;
+
+    while(!(DMA1_HISR & (1U << 21U)))
+    {
+        // Transfer error flags
+        if(DMA1_HISR &
+           ((1U << 19U) | (1U << 18U) | (1U << 16U)))
+        {
+            DMA1_S6CR &= ~(1U << 0U);
+
+            while(DMA1_S6CR & (1U << 0U))
+            {
+            }
+
+            USART2_CR3 &= ~(1U << 7U);
+
+            return DMA_ERROR;
+        }
+
+        if(timeout-- == 0U)
+        {
+            DMA1_S6CR &= ~(1U << 0U);
+
+            while(DMA1_S6CR & (1U << 0U))
+            {
+            }
+
+            USART2_CR3 &= ~(1U << 7U);
+
+            return DMA_TIMEOUT;
+        }
+    }
+
+    // Disable DMA request
+    USART2_CR3 &= ~(1U << 7U);
+
+    // Wait until UART finishes the final transmission
+    while(!(USART2_SR & (1U << 6U)))
+    {
+    }
+
+    // Disable stream
+    DMA1_S6CR &= ~(1U << 0U);
+
+    while(DMA1_S6CR & (1U << 0U))
+    {
+    }
+
+    return DMA_OK;
 }

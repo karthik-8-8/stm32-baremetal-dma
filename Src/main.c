@@ -1,52 +1,40 @@
 #include "dma.h"
 #include "uart.h"
-uint32_t source[5] =
-{
-    10, 20, 30, 40, 50
-};
 
-uint32_t destination[5] = {0};
+uint8_t message[] = "\r\nHELLO FROM DMA1 UART TX\r\n";
 
 int main(void)
 {
-	SystemClock_Config();
-	USART2_Init();
+    SystemClock_Config();
+
+    USART2_Init();
+
     DMA_Init();
+
+    DMA1_UART_TX_Init();
+
+    USART2_WriteString("\r\nDMA1 UART TEST START");
 
     DMA_Status_t status;
 
-    USART2_WriteString("DMA MEMORY COPY TEST");
-
-    status = DMA_MemoryToMemory(source, destination, 5U);
+    status = DMA1_UART_Transmit(
+        message,
+        sizeof(message) - 1U
+    );
 
     if(status == DMA_OK)
     {
-        uint8_t pass = 1U;
-
-        for(uint8_t i = 0; i < 5U; i++)
-        {
-            if(source[i] != destination[i])
-            {
-                pass = 0U;
-                break;
-            }
-        }
-
-        if(pass)
-        {
-        	USART2_WriteString("\r\nDMA TEST PASSED");
-            // DMA TEST PASSED
-        }
-        else
-        {
-        	USART2_WriteString("\r\nDMA TEST FAILED");
-            // DMA TEST FAILED
-        }
+        USART2_WriteString("\r\nDMA1 UART TX PASSED");
+    }
+    else if(status == DMA_TIMEOUT)
+    {
+        USART2_WriteString("\r\nDMA1 UART TX TIMEOUT");
     }
     else
     {
-        USART2_WriteString("\r\nDMA TRANSFER ERROR");
+        USART2_WriteString("\r\nDMA1 UART TX ERROR");
     }
+
     while(1)
     {
     }

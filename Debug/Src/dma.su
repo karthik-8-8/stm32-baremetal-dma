@@ -1,2 +1,4 @@
-../Src/dma.c:3:6:DMA_Init	4	static
-../Src/dma.c:27:14:DMA_MemoryToMemory	32	static
+../Src/dma.c:4:6:DMA_Init	4	static
+../Src/dma.c:28:14:DMA_MemoryToMemory	32	static
+../Src/dma.c:88:6:DMA1_UART_TX_Init	4	static
+../Src/dma.c:133:14:DMA1_UART_Transmit	24	static
