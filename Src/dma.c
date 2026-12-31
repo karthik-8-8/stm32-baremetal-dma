@@ -219,3 +219,120 @@ DMA_Status_t DMA1_UART_Transmit(
 
     return DMA_OK;
 }
+
+void DMA1_UART_RX_Init(void)
+{
+
+	RCC_AHB1ENR |=(1U<<21U); //DMA1 clock
+
+	DMA1_S5CR &=~(1U <<0U); // disable stream 5 before configuration
+
+	while(DMA1_S5CR & (1U<< 0U)); // wait till stream resets
+
+    //Select Channel 4
+	DMA1_S5CR &= ~(7U << 25U);
+	DMA1_S5CR |=  (4U << 25U);
+
+	// Peripheral to memory: DIR = 00
+	DMA1_S5CR &= ~(3U << 6U);
+
+	// Peripheral increment disabled
+	DMA1_S5CR &= ~(1U << 9U);
+
+	// Memory increment enabled
+	DMA1_S5CR |= (1U << 10U);
+
+	// Peripheral size = 8 bits
+	DMA1_S5CR &= ~(3U << 11U);
+
+	// Memory size = 8 bits */
+	DMA1_S5CR &= ~(3U << 13U);
+
+	// Medium priority
+	DMA1_S5CR &= ~(3U << 16U);
+	DMA1_S5CR |=  (1U << 16U);
+
+	// Normal mode */
+	DMA1_S5CR &= ~(1U << 8U);
+
+	// Direct mode: FIFO disabled */
+	DMA1_S5FCR &= ~(1U << 2U);
+}
+DMA_Status_t DMA1_UART_Receive(uint8_t *data, uint16_t length)
+{
+    uint32_t timeout = 50000000U;
+
+    if(data == NULL || length == 0U)
+    {
+        return DMA_ERROR;
+    }
+
+    // Ensure Stream 5 is disabled
+    DMA1_S5CR &= ~(1U << 0U);
+
+    while(DMA1_S5CR & (1U << 0U));
+
+    // Clear previous flags
+    DMA1_LIFCR = (1U << 6U)  |
+                 (1U << 8U)  |
+                 (1U << 9U)  |
+                 (1U << 10U) |
+                 (1U << 11U);
+
+    // Number of bytes to receive
+    DMA1_S5NDTR = length;
+
+    // USART2 data register address
+    DMA1_S5PAR = (uint32_t)&USART2_DR;
+
+    // Destination buffer
+    DMA1_S5M0AR = (uint32_t)data;
+
+    // Enable USART2 DMA receiver request
+    USART2_CR3 |= (1U << 6U);
+
+    // Enable DMA Stream 5
+    DMA1_S5CR |= (1U << 0U);
+
+    // Wait for transfer complete or error
+    while(DMA1_S5NDTR != 0U)
+    {
+        if(DMA1_LISR & ((1U << 6U) |
+                        (1U << 8U) |
+                        (1U << 9U)))
+        {
+            USART2_WriteString("\r\nDMA HARDWARE ERROR\r\n");
+
+            USART2_CR3 &= ~(1U << 6U);
+            DMA1_S5CR &= ~(1U << 0U);
+
+            while(DMA1_S5CR & (1U << 0U));
+
+            return DMA_ERROR;
+        }
+
+        if(timeout-- == 0U)
+        {
+            USART2_WriteString("\r\nRX TIMEOUT\r\n");
+
+            USART2_CR3 &= ~(1U << 6U);
+            DMA1_S5CR &= ~(1U << 0U);
+
+            while(DMA1_S5CR & (1U << 0U));
+
+            return DMA_TIMEOUT;
+        }
+    }
+    // Disable DMA request
+    USART2_CR3 &= ~(1U << 6U);
+
+    // Disable DMA stream
+    DMA1_S5CR &= ~(1U << 0U);
+
+    while(DMA1_S5CR & (1U << 0U));
+
+    // Clear completion flag
+    DMA1_LIFCR = (1U << 11U);
+
+    return DMA_OK;
+}
