@@ -26,7 +26,12 @@ DMA_Status_t DMA1_UART_Transmit(
 void DMA1_UART_RX_Init(void);
 DMA_Status_t DMA1_UART_Receive(uint8_t *data,uint16_t length);
 
+void DMA1_UART_RX_Circular_Init(void);
+void DMA1_UART_ReceiveCircular_Start(uint8_t *buffer, uint16_t size);
+void DMA1_UART_ReceiveCircular_Stop(void);
 
-
+void DMA1_UART_TX_Interrupt_Init(void);
+DMA_Status_t DMA1_UART_Transmit_IT(const uint8_t *data, uint16_t length);
+uint8_t DMA1_UART_TX_IsComplete(void);
 
 #endif

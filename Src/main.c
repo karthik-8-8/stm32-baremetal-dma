@@ -1,48 +1,39 @@
 #include "stm32f401_baremetal.h"
 #include "dma.h"
-#include <stdint.h>
 
 int main(void)
 {
-    uint8_t rx_data[5] = {0};
+    const uint8_t message[] = "HELLO FROM DMA INTERRUPT TX\r\n";
 
     SystemClock_Config();
-
     USART2_Init();
 
-    DMA1_UART_RX_Init();
+    DMA1_UART_TX_Interrupt_Init();
 
-    USART2_WriteString("\r\nDMA UART RX TEST\r\n");
-    USART2_WriteString("Type exactly HELLO (5 characters): ");
+    USART2_WriteString("DMA INTERRUPT TX TEST\r\n");
 
-    DMA_Status_t status = DMA1_UART_Receive(rx_data, 5U);
-
-    if(status == DMA_OK)
+    if(DMA1_UART_Transmit_IT(message, sizeof(message) - 1U) != DMA_OK)
     {
-        USART2_WriteString("\r\nReceived: ");
+        USART2_WriteString("DMA START FAILED\r\n");
 
-        for(uint8_t i = 0; i < 5U; i++)
-        {
-            USART2_WriteChar(rx_data[i]);
-        }
-
-        if(rx_data[0] == 'H' &&
-           rx_data[1] == 'E' &&
-           rx_data[2] == 'L' &&
-           rx_data[3] == 'L' &&
-           rx_data[4] == 'O')
-        {
-            USART2_WriteString("\r\nDMA UART RX PASSED\r\n");
-        }
-        else
-        {
-            USART2_WriteString("\r\nDMA UART RX DATA FAILED\r\n");
-        }
+        while(1);
     }
-    else
+
+    // CPU waits for DMA interrupt notification
+    while(DMA1_UART_TX_IsComplete() == 0U);
+
+    if(DMA1_UART_TX_IsComplete() == 2U)
     {
-        USART2_WriteString("\r\nDMA UART RX FAILED\r\n");
+        USART2_WriteString("DMA INTERRUPT TX FAILED\r\n");
+
+        while(1);
     }
+
+    // DMA completion means the data reached USART2_DR.
+    // Wait until the final UART bit physically leaves the TX pin.
+    while(!(USART2_SR & (1U << 6U)));
+
+    USART2_WriteString("DMA INTERRUPT TX PASSED\r\n");
 
     while(1);
 }
